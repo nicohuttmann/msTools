@@ -113,15 +113,15 @@ pdf_open <- function(file) {
 #' @export
 #'
 #' @examples
-pdf_ <- function(expr, title, width = 8, height = 5, file, dir, open = T, ...) {
+pdf_ <- function(expr, width = 15, height = 10, title, file, dir, open = T, ...) {
 
   file <- .file_dir_ext(file, dir, "pdf")
 
   file_title <- if (hasArg(title)) title else file
 
   pdf(file = file,
-      width = width,
-      height = height,
+      width = width / 2.54,
+      height = height / 2.54,
       title = file_title,
       ...)
 

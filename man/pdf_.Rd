@@ -4,16 +4,16 @@
 \alias{pdf_}
 \title{Title}
 \usage{
-pdf_(expr, title, width = 8, height = 5, file, dir, open = T, ...)
+pdf_(expr, width = 15, height = 10, title, file, dir, open = T, ...)
 }
 \arguments{
 \item{expr}{plot or expression to draw}
 
-\item{title}{title stored in the file (defaults to the file name)}
-
 \item{width}{width in inches}
 
 \item{height}{height in inches}
+
+\item{title}{title stored in the file (defaults to the file name)}
 
 \item{file}{file name (temporary file if not given)}
 
