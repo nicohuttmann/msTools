@@ -37,6 +37,6 @@ pdf_open
 #>         return(invisible(T))
 #>     }
 #> }
-#> <bytecode: 0x557145314590>
+#> <bytecode: 0x55f49b8919c8>
 #> <environment: namespace:msTools>
 ```

@@ -37,6 +37,6 @@ tiff_open
 #>         return(invisible(T))
 #>     }
 #> }
-#> <bytecode: 0x557145a31098>
+#> <bytecode: 0x55f49de817a0>
 #> <environment: namespace:msTools>
 ```

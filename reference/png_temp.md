@@ -53,6 +53,6 @@ png_open
 #>         return(invisible(T))
 #>     }
 #> }
-#> <bytecode: 0x557145bbe458>
+#> <bytecode: 0x55f49e3ee768>
 #> <environment: namespace:msTools>
 ```

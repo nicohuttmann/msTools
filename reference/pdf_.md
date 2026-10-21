@@ -5,7 +5,7 @@ Title
 ## Usage
 
 ``` r
-pdf_(expr, title, width = 8, height = 5, file, dir, open = T, ...)
+pdf_(expr, width = 15, height = 10, title, file, dir, open = T, ...)
 ```
 
 ## Arguments
@@ -14,10 +14,6 @@ pdf_(expr, title, width = 8, height = 5, file, dir, open = T, ...)
 
   plot or expression to draw
 
-- title:
-
-  title stored in the file (defaults to the file name)
-
 - width:
 
   width in inches
@@ -25,6 +21,10 @@ pdf_(expr, title, width = 8, height = 5, file, dir, open = T, ...)
 - height:
 
   height in inches
+
+- title:
+
+  title stored in the file (defaults to the file name)
 
 - file:
 
