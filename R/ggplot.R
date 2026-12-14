@@ -412,3 +412,268 @@ ggplot_add.set_PCA_labs <- function(object, plot, ...) {
 }
 
 
+#' Returns a randomly generated vector of colors sorted by hue
+#'
+#' @param n number of colours to return
+#' @param seed random seed, so the colours are reproducible
+#'
+#' @return
+#' @export
+#'
+#' @examples
+.rcol <- function(n = 1, seed = 42) {
+
+  set.seed(seed)
+
+  cols <- sample(x = colours(), size = n, replace = F)
+
+  cols_h <- cols[order(rgb2hsv(col2rgb(cols))[1, ])]
+
+  return(cols)
+}
+
+
+#' Align axis limits of a list of plots
+#'
+#' @param list_p list of ggplot objects
+#' @param x.symmetric set x axis limits to absolute max
+#' @param adjust.x.limits function or list containing two functions
+#' to be applied to the existing x-axis limits
+#' @param adjust.y.limits function or list containing two functions
+#' @param ... additional arguments passed on to the axis setters
+#' to be applied to the existing y-axis limits
+#'
+#' @return
+#' @export
+#'
+#' @examples
+.align_axes_limits <- function(list_p,
+                               x.symmetric = F,
+                               adjust.x.limits = \(x) x,
+                               adjust.y.limits = \(y) y,
+                               ...) {
+
+  limits <- map(list_p, .get_plot_limits) %>%
+    map(as_tibble) %>%
+    bind_rows() %>%
+    summarise(xmin = min(xmin),
+              xmax = max(xmax),
+              ymin = min(ymin),
+              ymax = max(ymax))
+
+  if (x.symmetric)
+    limits <- limits %>%
+      mutate(xmin = -max(abs(c(xmin, xmax))),
+             xmax = -xmin)
+
+  # Adjust x limits
+  if (length(adjust.x.limits) == 2)
+    limits <- limits %>%
+      mutate(xmin = adjust.x.limits[[1]](xmin),
+             xmax = adjust.x.limits[[2]](xmax))
+  else
+    limits <- limits %>%
+      mutate(xmin = adjust.x.limits(xmin),
+             xmax = adjust.x.limits(xmax))
+
+  # Adjust y limits
+  if (length(adjust.y.limits) == 2)
+    limits <- limits %>%
+      mutate(ymin = adjust.y.limits[[1]](ymin),
+             ymax = adjust.y.limits[[2]](ymax))
+  else
+    limits <- limits %>%
+      mutate(ymin = adjust.y.limits(ymin),
+             ymax = adjust.y.limits(ymax))
+
+
+  list_p_aligned <- map(
+    list_p,
+    \(x) .set_continuous_axes(p = x,
+                              x.axis.limits = unlist(limits[c("xmin", "xmax")]),
+                              y.axis.limits = unlist(limits[c("ymin", "ymax")]),
+                              ...
+                              # x.axis.breaks = NULL,
+                              # y.axis.breaks = NULL,
+                              # aspect.ratio = 1,
+                              # plot.center = NULL,
+                              # axis.unit.ratio = NULL,
+                              # expand.x.axis = c(0, 0),
+                              # expand.y.axis = c(0, 0)
+    ))
+
+  return(list_p_aligned)
+
+}
+
+
+#' Title
+#'
+#' @param p a ggplot object to add to
+#' @param PCx principal component shown on the x axis
+#' @param PCy principal component shown on the y axis
+#' @param sdev vector of standard deviations from the PCA
+#' @param digits number of digits shown in the axis labels
+#'
+#' @return
+#' @export
+#'
+#' @examples
+.set_PCA_labs <- function(p, PCx, PCy, sdev, digits = 1) {
+
+  # Check input
+  if (!hasArg(p)) stop("No <p>lot argument given.")
+
+  if (!hasArg(sdev)) {
+    sdev <- p[["data"]] %>%
+      select(starts_with("PC")) %>%
+      summarise(across(everything(), sd)) %>%
+      c() %>%
+      unlist()
+  }
+
+  if (!hasArg(PCx)) PCx <- match(all.vars(p[["mapping"]][["x"]]), names(sdev))
+
+  if (!hasArg(PCy)) PCy <- match(all.vars(p[["mapping"]][["y"]]), names(sdev))
+
+
+  # Add variances
+  p <- p + xlab(
+    paste0(
+      "PC", PCx, " (",
+      round(
+        with(
+          list(x = sdev),
+          x^2 / sum(x^2))[PCx] * 100, digits), "%)")) +
+    ylab(
+      paste0(
+        "PC", PCy, " (",
+        round(
+          with(list(x = sdev),
+               x^2 / sum(x^2))[PCy] * 100, digits), "%)"))
+
+  # Return
+  return(p)
+
+}
+
+
+#' ggplot2 'color' color palette based on EMBL colors from https://www.embl.org/guidelines/design/design-guidelines/colours/
+#'
+#' @param palette EMBL color palette
+#' @param sub vector to choose and order colors
+#'
+#' @return
+#' @export
+#'
+#'
+scale_color_embl <- function(palette = c("all",
+                                         "decorative",
+                                         "decorative_dark",
+                                         "decorative_light",
+                                         "primary",
+                                         "secondary_neutral",
+                                         "interactive",
+                                         "ps"),
+                             sub = c()) {
+
+
+  palette <- match.arg(palette)
+
+
+
+  if (palette == "all")
+    colors <- c("#18974C",
+                "#3B6FB6",
+                "#734595",
+                "#F49E17",
+                "#F4C61F",
+                "#A1BE1F",
+                "#D41645")
+  else if (palette == "ps")
+    colors = c("#18974C",
+               "#707372",
+               "#0A5032",
+               "#373A36",
+               "#007B53",
+               "#54585A",
+               "#6CC24A",
+               "#A8A99E",
+               "#D0DEBB",
+               "#D0D0CE")
+  else
+    stop("This is not an available palette.")
+
+
+  if (length(sub) > 0)
+    colors <- colors[sub]
+
+
+  return(scale_color_manual(values = colors))
+
+}
+
+
+
+#' #' ggplot2 'fill' color palette based on EMBL colors from https://www.embl.org/guidelines/design/design-guidelines/colours/
+#'
+#' @param palette EMBL color palette
+#' @param sub vector to choose and order colors
+#'
+#' @return
+#' @export
+#'
+#'
+scale_fill_embl <- function(palette = c("all",
+                                        "decorative",
+                                        "decorative_dark",
+                                        "decorative_light",
+                                        "primary",
+                                        "secondary_neutral",
+                                        "interactive",
+                                        "ps"),
+                            sub = c()) {
+
+  palette <- match.arg(palette)
+
+
+
+  if (palette == "all")
+    colors <- c("#18974C",
+                "#3B6FB6",
+                "#734595",
+                "#F49E17",
+                "#F4C61F",
+                "#A1BE1F",
+                "#D41645")
+  else if (palette == "ps")
+    colors = c("#18974C",
+               "#707372",
+               "#0A5032",
+               "#373A36",
+               "#007B53",
+               "#54585A",
+               "#6CC24A",
+               "#A8A99E",
+               "#D0DEBB",
+               "#D0D0CE")
+  else
+    stop("This is not an available palette.")
+
+
+  if (length(sub) > 0)
+    colors <- colors[sub]
+
+
+  return(scale_fill_manual(values = colors))
+
+}
+
+
+
+
+
+
+
+
+
